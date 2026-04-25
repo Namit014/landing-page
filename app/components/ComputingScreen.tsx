@@ -57,17 +57,17 @@ export default function ComputingScreen() {
     <div className="flex flex-col items-center justify-center min-h-screen bg-background text-foreground overflow-hidden relative">
       {/* Expanding pulses */}
       <div className="absolute inset-0 flex items-center justify-center">
-        <div className="w-[120vw] h-[120vw] bg-primary-600/5 rounded-full blur-3xl animate-pulse-fast"></div>
+        <div className="w-[120vw] h-[120vw] bg-gold/5 rounded-full blur-3xl animate-pulse-fast"></div>
       </div>
       <div className="absolute inset-0 flex items-center justify-center">
-        <div className="w-[80vw] h-[80vw] bg-pink-600/10 rounded-full blur-3xl animate-pulse-fast delay-75"></div>
+        <div className="w-[80vw] h-[80vw] bg-gold-light/10 rounded-full blur-3xl animate-pulse-fast delay-75"></div>
       </div>
       
-      <div className="z-10 flex flex-col items-center justify-center">
-        <h2 className="text-xl text-zinc-400 font-bold uppercase tracking-widest mb-8 animate-pulse">
+      <div className="z-10 flex flex-col items-center justify-center space-y-8">
+        <h2 className="text-sm text-gold font-semibold uppercase tracking-widest animate-pulse">
           Computing Consensus
         </h2>
-        <div className="text-[12rem] font-black leading-none text-transparent bg-clip-text bg-gradient-to-b from-white to-zinc-500 scale-110 drop-shadow-2xl">
+        <div className="text-[14rem] font-serif font-black leading-none text-transparent bg-clip-text bg-gradient-to-b from-gold-light via-gold to-[rgba(212,175,55,0.2)] drop-shadow-[0_0_50px_rgba(212,175,55,0.4)]">
           {countdown}
         </div>
       </div>

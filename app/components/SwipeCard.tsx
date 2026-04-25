@@ -92,14 +92,14 @@ const SwipeCard = forwardRef<SwipeCardHandle, SwipeCardProps>(({ movie, onSwipe,
   let overlayOpacity = 0;
   if (isDragging) {
     if (position.y < -50) {
-      overlayColor = 'rgb(236, 72, 153)'; // Love (Pink)
-      overlayOpacity = Math.min(Math.abs(position.y) / SWIPE_THRESHOLD, 0.6);
+      overlayColor = 'rgb(212, 175, 55)'; // Love (Gold)
+      overlayOpacity = Math.min(Math.abs(position.y) / SWIPE_THRESHOLD, 0.4);
     } else if (position.x > 50) {
-      overlayColor = 'rgb(16, 185, 129)'; // Yes (Green)
-      overlayOpacity = Math.min(Math.abs(position.x) / SWIPE_THRESHOLD, 0.6);
+      overlayColor = 'rgb(255, 255, 255)'; // Yes (White)
+      overlayOpacity = Math.min(Math.abs(position.x) / SWIPE_THRESHOLD, 0.15);
     } else if (position.x < -50) {
-      overlayColor = 'rgb(239, 68, 68)'; // No (Red)
-      overlayOpacity = Math.min(Math.abs(position.x) / SWIPE_THRESHOLD, 0.6);
+      overlayColor = 'rgb(139, 0, 0)'; // No (Rich Red)
+      overlayOpacity = Math.min(Math.abs(position.x) / SWIPE_THRESHOLD, 0.4);
     }
   }
 
@@ -117,42 +117,45 @@ const SwipeCard = forwardRef<SwipeCardHandle, SwipeCardProps>(({ movie, onSwipe,
         transform: `translate3d(${position.x}px, ${position.y}px, 0) rotate(${rotation}deg)`,
         touchAction: 'none',
         zIndex: isTop ? 10 : 0,
-        boxShadow: isTop ? '0 25px 50px -12px rgba(0, 0, 0, 0.5)' : 'none',
+        boxShadow: isTop ? '0 30px 60px -12px rgba(0, 0, 0, 0.8)' : 'none',
+        backgroundImage: movie.posterUrl ? `url(${movie.posterUrl})` : undefined,
+        backgroundSize: 'cover',
+        backgroundPosition: 'center'
       }}
-      className={`absolute inset-0 w-full h-full rounded-3xl overflow-hidden cursor-grab active:cursor-grabbing border border-zinc-800 ${transitionClass} bg-gradient-to-br ${movie.posterColor} select-none`}
+      className={`absolute inset-0 w-full h-full rounded-2xl overflow-hidden cursor-grab active:cursor-grabbing border border-gold/20 ${transitionClass} ${movie.posterUrl ? '' : `bg-gradient-to-br ${movie.posterColor}`} select-none`}
     >
       {/* Overlay for feedback */}
       <div 
-        className="absolute inset-0 pointer-events-none transition-opacity duration-100 z-20"
+        className="absolute inset-0 pointer-events-none transition-opacity duration-100 z-20 mix-blend-screen"
         style={{ backgroundColor: overlayColor, opacity: overlayOpacity }}
       />
       
-      {/* Content */}
-      <div className="absolute inset-0 flex flex-col justify-end p-8 bg-gradient-to-t from-black/90 via-black/40 to-transparent pointer-events-none">
-        <h2 className="text-4xl font-bold text-white mb-2 leading-tight">{movie.title}</h2>
-        <div className="flex items-center gap-3 text-sm text-zinc-300 font-medium mb-4">
-          <span className="bg-white/20 px-3 py-1 rounded-full backdrop-blur-md">{movie.year}</span>
-          <span className="bg-white/20 px-3 py-1 rounded-full backdrop-blur-md">{movie.runtime}</span>
+      {/* Content Gradient Overlay */}
+      <div className="absolute inset-0 flex flex-col justify-end p-8 bg-gradient-to-t from-[#0B0B0B] via-[#121212]/90 to-transparent pointer-events-none">
+        <h2 className="text-4xl font-serif font-black text-foreground-strong mb-2 leading-tight drop-shadow-lg">{movie.title}</h2>
+        <div className="flex items-center gap-3 text-xs tracking-widest text-gold font-semibold uppercase mb-4">
+          <span className="bg-surface/60 border border-gold/30 px-3 py-1 rounded-sm backdrop-blur-md">{movie.year}</span>
+          <span className="bg-surface/60 border border-gold/30 px-3 py-1 rounded-sm backdrop-blur-md">{movie.runtime}</span>
         </div>
         <div className="flex flex-wrap gap-2 mb-4">
           {movie.genre.map((g) => (
-            <span key={g} className="text-xs uppercase tracking-wider font-semibold text-zinc-400">
+            <span key={g} className="text-[10px] uppercase tracking-widest font-bold text-foreground">
               {g}
             </span>
           ))}
         </div>
-        <p className="text-sm text-zinc-200 line-clamp-3 leading-relaxed">{movie.synopsis}</p>
+        <p className="text-sm text-foreground/80 font-light line-clamp-3 leading-relaxed">{movie.synopsis}</p>
       </div>
 
       {/* Visual Sentiment Indicators when dragging */}
       {isDragging && position.y < -SWIPE_THRESHOLD * 0.8 && (
-        <div className="absolute top-8 left-1/2 -translate-x-1/2 text-5xl font-black text-pink-500 uppercase tracking-widest drop-shadow-2xl pointer-events-none">LOVE</div>
+        <div className="absolute top-8 left-1/2 -translate-x-1/2 text-4xl font-serif font-black text-gold uppercase tracking-widest drop-shadow-[0_0_20px_rgba(212,175,55,0.8)] pointer-events-none">LOVE</div>
       )}
       {isDragging && position.x > SWIPE_THRESHOLD * 0.8 && (
-        <div className="absolute top-1/2 left-8 -translate-y-1/2 -rotate-12 text-5xl font-black text-emerald-500 uppercase tracking-widest drop-shadow-2xl border-4 border-emerald-500 rounded-lg px-4 py-2 pointer-events-none">YES</div>
+        <div className="absolute top-1/2 left-8 -translate-y-1/2 -rotate-12 text-4xl font-serif font-black text-foreground-strong uppercase tracking-widest drop-shadow-[0_0_20px_rgba(255,255,255,0.5)] border-2 border-foreground-strong rounded-sm px-4 py-2 pointer-events-none">YES</div>
       )}
       {isDragging && position.x < -SWIPE_THRESHOLD * 0.8 && (
-        <div className="absolute top-1/2 right-8 -translate-y-1/2 rotate-12 text-5xl font-black text-red-500 uppercase tracking-widest drop-shadow-2xl border-4 border-red-500 rounded-lg px-4 py-2 pointer-events-none">NO</div>
+        <div className="absolute top-1/2 right-8 -translate-y-1/2 rotate-12 text-4xl font-serif font-black text-red uppercase tracking-widest drop-shadow-[0_0_20px_rgba(139,0,0,0.8)] border-2 border-red rounded-sm px-4 py-2 pointer-events-none">NO</div>
       )}
     </div>
   );
