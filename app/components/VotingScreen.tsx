@@ -1,13 +1,14 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useState, useRef } from 'react';
 import { useSession } from '../context/SessionContext';
-import SwipeCard from './SwipeCard';
+import SwipeCard, { SwipeCardHandle } from './SwipeCard';
 import { Sentiment } from '../data/movies';
 
 export default function VotingScreen() {
   const { state, dispatch } = useSession();
   const [currentIndex, setCurrentIndex] = useState(0);
+  const topCardRef = useRef<SwipeCardHandle>(null);
 
   const activePlayer = state.players.find((p) => p.id === state.activePlayerId);
 
@@ -73,6 +74,7 @@ export default function VotingScreen() {
               }}
             >
               <SwipeCard
+                ref={isTop ? topCardRef : null}
                 movie={movie}
                 onSwipe={handleSwipe}
                 isTop={isTop}
@@ -90,24 +92,33 @@ export default function VotingScreen() {
 
       {/* Instructions / Footer */}
       <div className="mt-8 mb-8 flex justify-center gap-12 text-zinc-500 text-sm font-semibold tracking-wider">
-        <div className="flex flex-col items-center gap-2">
+        <button 
+          onClick={() => topCardRef.current?.swipe('NO')}
+          className="flex flex-col items-center gap-2 hover:text-red-500 transition-colors cursor-pointer"
+        >
           <svg className="w-6 h-6 text-red-500/50" fill="none" viewBox="0 0 24 24" stroke="currentColor">
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10 19l-7-7m0 0l7-7m-7 7h18" />
           </svg>
           NO
-        </div>
-        <div className="flex flex-col items-center gap-2">
+        </button>
+        <button 
+          onClick={() => topCardRef.current?.swipe('LOVE')}
+          className="flex flex-col items-center gap-2 hover:text-pink-500 transition-colors cursor-pointer"
+        >
           <svg className="w-6 h-6 text-pink-500/50" fill="none" viewBox="0 0 24 24" stroke="currentColor">
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 15l7-7 7 7" />
           </svg>
           LOVE
-        </div>
-        <div className="flex flex-col items-center gap-2">
+        </button>
+        <button 
+          onClick={() => topCardRef.current?.swipe('YES')}
+          className="flex flex-col items-center gap-2 hover:text-emerald-500 transition-colors cursor-pointer"
+        >
           <svg className="w-6 h-6 text-emerald-500/50" fill="none" viewBox="0 0 24 24" stroke="currentColor">
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M14 5l7 7m0 0l-7 7m7-7H3" />
           </svg>
           YES
-        </div>
+        </button>
       </div>
     </div>
   );

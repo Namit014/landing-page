@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect, useRef, forwardRef, useImperativeHandle } from 'react';
 import { Movie, Sentiment } from '../data/movies';
 
 interface SwipeCardProps {
@@ -9,7 +9,11 @@ interface SwipeCardProps {
   isTop: boolean;
 }
 
-export default function SwipeCard({ movie, onSwipe, isTop }: SwipeCardProps) {
+export interface SwipeCardHandle {
+  swipe: (sentiment: Sentiment) => void;
+}
+
+const SwipeCard = forwardRef<SwipeCardHandle, SwipeCardProps>(({ movie, onSwipe, isTop }, ref) => {
   const [position, setPosition] = useState({ x: 0, y: 0 });
   const [isDragging, setIsDragging] = useState(false);
   const [exitAnimation, setExitAnimation] = useState<string | null>(null); // 'throw-left', 'throw-right', 'throw-up'
@@ -18,6 +22,22 @@ export default function SwipeCard({ movie, onSwipe, isTop }: SwipeCardProps) {
   // Constants
   const SWIPE_THRESHOLD = 120;
   const ROTATION_FACTOR = 0.05;
+
+  useImperativeHandle(ref, () => ({
+    swipe: (sentiment: Sentiment) => {
+      if (sentiment === 'LOVE') {
+        setExitAnimation('throw-up');
+        setPosition((prev) => ({ x: prev.x, y: prev.y - 1000 }));
+      } else if (sentiment === 'YES') {
+        setExitAnimation('throw-right');
+        setPosition((prev) => ({ x: prev.x + 1000, y: prev.y }));
+      } else if (sentiment === 'NO') {
+        setExitAnimation('throw-left');
+        setPosition((prev) => ({ x: prev.x - 1000, y: prev.y }));
+      }
+      setTimeout(() => onSwipe(sentiment), 300);
+    }
+  }));
 
   const handlePointerDown = (e: React.PointerEvent) => {
     if (!isTop || exitAnimation) return;
@@ -93,7 +113,7 @@ export default function SwipeCard({ movie, onSwipe, isTop }: SwipeCardProps) {
         zIndex: isTop ? 10 : 0,
         boxShadow: isTop ? '0 25px 50px -12px rgba(0, 0, 0, 0.5)' : 'none',
       }}
-      className={`absolute inset-0 w-full h-full rounded-3xl overflow-hidden cursor-grab active:cursor-grabbing border border-zinc-800 ${transitionClass} bg-gradient-to-br ${movie.posterColor}`}
+      className={`absolute inset-0 w-full h-full rounded-3xl overflow-hidden cursor-grab active:cursor-grabbing border border-zinc-800 ${transitionClass} bg-gradient-to-br ${movie.posterColor} select-none`}
     >
       {/* Overlay for feedback */}
       <div 
@@ -102,7 +122,7 @@ export default function SwipeCard({ movie, onSwipe, isTop }: SwipeCardProps) {
       />
       
       {/* Content */}
-      <div className="absolute inset-0 flex flex-col justify-end p-8 bg-gradient-to-t from-black/90 via-black/40 to-transparent">
+      <div className="absolute inset-0 flex flex-col justify-end p-8 bg-gradient-to-t from-black/90 via-black/40 to-transparent pointer-events-none">
         <h2 className="text-4xl font-bold text-white mb-2 leading-tight">{movie.title}</h2>
         <div className="flex items-center gap-3 text-sm text-zinc-300 font-medium mb-4">
           <span className="bg-white/20 px-3 py-1 rounded-full backdrop-blur-md">{movie.year}</span>
@@ -120,14 +140,16 @@ export default function SwipeCard({ movie, onSwipe, isTop }: SwipeCardProps) {
 
       {/* Visual Sentiment Indicators when dragging */}
       {isDragging && position.y < -SWIPE_THRESHOLD * 0.8 && (
-        <div className="absolute top-8 left-1/2 -translate-x-1/2 text-5xl font-black text-pink-500 uppercase tracking-widest drop-shadow-2xl">LOVE</div>
+        <div className="absolute top-8 left-1/2 -translate-x-1/2 text-5xl font-black text-pink-500 uppercase tracking-widest drop-shadow-2xl pointer-events-none">LOVE</div>
       )}
       {isDragging && position.x > SWIPE_THRESHOLD * 0.8 && (
-        <div className="absolute top-1/2 left-8 -translate-y-1/2 -rotate-12 text-5xl font-black text-emerald-500 uppercase tracking-widest drop-shadow-2xl border-4 border-emerald-500 rounded-lg px-4 py-2">YES</div>
+        <div className="absolute top-1/2 left-8 -translate-y-1/2 -rotate-12 text-5xl font-black text-emerald-500 uppercase tracking-widest drop-shadow-2xl border-4 border-emerald-500 rounded-lg px-4 py-2 pointer-events-none">YES</div>
       )}
       {isDragging && position.x < -SWIPE_THRESHOLD * 0.8 && (
-        <div className="absolute top-1/2 right-8 -translate-y-1/2 rotate-12 text-5xl font-black text-red-500 uppercase tracking-widest drop-shadow-2xl border-4 border-red-500 rounded-lg px-4 py-2">NO</div>
+        <div className="absolute top-1/2 right-8 -translate-y-1/2 rotate-12 text-5xl font-black text-red-500 uppercase tracking-widest drop-shadow-2xl border-4 border-red-500 rounded-lg px-4 py-2 pointer-events-none">NO</div>
       )}
     </div>
   );
-}
+});
+
+export default SwipeCard;
