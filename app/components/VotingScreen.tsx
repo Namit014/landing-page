@@ -43,7 +43,7 @@ export default function VotingScreen() {
   const visibleCards = state.deck.slice(currentIndex, currentIndex + 2).reverse();
 
   return (
-    <div className="flex flex-col h-screen bg-background p-6 overflow-hidden">
+    <div className="flex flex-col h-screen bg-background p-6 overflow-hidden touch-none">
       {/* Header */}
       <div className="flex items-center justify-between mt-8 mb-6">
         <div>
