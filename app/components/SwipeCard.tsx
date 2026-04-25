@@ -18,6 +18,7 @@ const SwipeCard = forwardRef<SwipeCardHandle, SwipeCardProps>(({ movie, onSwipe,
   const [isDragging, setIsDragging] = useState(false);
   const [exitAnimation, setExitAnimation] = useState<string | null>(null); // 'throw-left', 'throw-right', 'throw-up'
   const cardRef = useRef<HTMLDivElement>(null);
+  const hasSwiped = useRef(false);
 
   // Constants
   const SWIPE_THRESHOLD = 120;
@@ -25,6 +26,8 @@ const SwipeCard = forwardRef<SwipeCardHandle, SwipeCardProps>(({ movie, onSwipe,
 
   useImperativeHandle(ref, () => ({
     swipe: (sentiment: Sentiment) => {
+      if (hasSwiped.current) return;
+      hasSwiped.current = true;
       if (sentiment === 'LOVE') {
         setExitAnimation('throw-up');
         setPosition((prev) => ({ x: prev.x, y: prev.y - 1000 }));
@@ -40,13 +43,13 @@ const SwipeCard = forwardRef<SwipeCardHandle, SwipeCardProps>(({ movie, onSwipe,
   }));
 
   const handlePointerDown = (e: React.PointerEvent) => {
-    if (!isTop || exitAnimation) return;
+    if (!isTop || exitAnimation || hasSwiped.current) return;
     (e.target as HTMLElement).setPointerCapture(e.pointerId);
     setIsDragging(true);
   };
 
   const handlePointerMove = (e: React.PointerEvent) => {
-    if (!isDragging || !isTop || exitAnimation) return;
+    if (!isDragging || !isTop || exitAnimation || hasSwiped.current) return;
     setPosition((prev) => ({
       x: prev.x + e.movementX,
       y: prev.y + e.movementY,
@@ -54,21 +57,24 @@ const SwipeCard = forwardRef<SwipeCardHandle, SwipeCardProps>(({ movie, onSwipe,
   };
 
   const handlePointerUp = (e: React.PointerEvent) => {
-    if (!isDragging || !isTop || exitAnimation) return;
+    if (!isDragging || !isTop || exitAnimation || hasSwiped.current) return;
     (e.target as HTMLElement).releasePointerCapture(e.pointerId);
     setIsDragging(false);
 
     if (position.y < -SWIPE_THRESHOLD) {
+      hasSwiped.current = true;
       // Swipe Up -> Love
       setExitAnimation('throw-up');
       setPosition((prev) => ({ x: prev.x, y: prev.y - 1000 }));
       setTimeout(() => onSwipe('LOVE'), 300);
     } else if (position.x > SWIPE_THRESHOLD) {
+      hasSwiped.current = true;
       // Swipe Right -> Yes
       setExitAnimation('throw-right');
       setPosition((prev) => ({ x: prev.x + 1000, y: prev.y }));
       setTimeout(() => onSwipe('YES'), 300);
     } else if (position.x < -SWIPE_THRESHOLD) {
+      hasSwiped.current = true;
       // Swipe Left -> No
       setExitAnimation('throw-left');
       setPosition((prev) => ({ x: prev.x - 1000, y: prev.y }));
