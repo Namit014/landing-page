@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect, useRef, forwardRef, useImperativeHandle } from 'react';
 import { Movie, Sentiment } from '../data/movies';
+import { speak } from '../utils/tts';
 
 interface SwipeCardProps {
   movie: Movie;
@@ -15,6 +16,13 @@ export interface SwipeCardHandle {
 
 const SwipeCard = forwardRef<SwipeCardHandle, SwipeCardProps>(({ movie, onSwipe, isTop }, ref) => {
   const [position, setPosition] = useState({ x: 0, y: 0 });
+  
+  // TTS Announcement
+  useEffect(() => {
+    if (isTop) {
+      speak(`${movie.title}. Genre ${movie.genre.join(', ')}.`);
+    }
+  }, [isTop, movie.title, movie.genre]);
   const [isDragging, setIsDragging] = useState(false);
   const [exitAnimation, setExitAnimation] = useState<string | null>(null); // 'throw-left', 'throw-right', 'throw-up'
   const cardRef = useRef<HTMLDivElement>(null);

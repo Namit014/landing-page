@@ -1,14 +1,21 @@
-'use client';
-
 import React, { useEffect, useState } from 'react';
 import { useSession } from '../context/SessionContext';
+import { useAudio } from '../hooks/useAudio';
 
 export default function ComputingScreen() {
   const { state, dispatch } = useSession();
   const [countdown, setCountdown] = useState(5);
+  const { playSound, stopSound } = useAudio();
+
+  useEffect(() => {
+    // Start heartbeat
+    playSound('heartbeat', true);
+    return () => stopSound('heartbeat');
+  }, []);
 
   useEffect(() => {
     if (countdown > 0) {
+      playSound('tick');
       const timer = setTimeout(() => setCountdown(c => c - 1), 1000);
       return () => clearTimeout(timer);
     } else {
