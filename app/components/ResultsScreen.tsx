@@ -31,6 +31,32 @@ export default function ResultsScreen() {
   movieScores.sort((a, b) => b.score - a.score || b.loves - a.loves);
   const podium = movieScores.slice(0, 3);
 
+  // Compute Player Profiles (Genre Affinity)
+  const playerProfiles = state.players.map(player => {
+    const genreScores: Record<string, number> = {};
+
+    state.deck.forEach(movie => {
+      const vote = player.votes[movie.id];
+      if (!vote) return;
+      
+      movie.genre.forEach(g => {
+        if (!genreScores[g]) genreScores[g] = 0;
+        if (vote === 'LOVE') genreScores[g] += 3;
+        else if (vote === 'YES') genreScores[g] += 1;
+        else if (vote === 'NO') genreScores[g] -= 1;
+      });
+    });
+
+    const sortedGenres = Object.entries(genreScores).sort((a, b) => b[1] - a[1]);
+    
+    return {
+      id: player.id,
+      name: player.name,
+      topGenre: sortedGenres.length > 0 ? sortedGenres[0][0] : 'Mixed',
+      bottomGenre: sortedGenres.length > 1 ? sortedGenres[sortedGenres.length - 1][0] : 'Mixed',
+    };
+  });
+
   if (!winner) return null;
 
   // Sentiment colors
@@ -154,6 +180,27 @@ export default function ResultsScreen() {
                   <div className="flex flex-col">
                     <span className="text-pink-400 font-bold">{movie.loves}</span>
                     <span className="text-[10px] uppercase">loves</span>
+                  </div>
+                </div>
+              </div>
+            ))}
+          </div>
+        </section>
+
+        <section>
+          <h3 className="text-xl font-bold mb-6">Player Vibe Check</h3>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            {playerProfiles.map(profile => (
+              <div key={profile.id} className="bg-zinc-900/50 p-4 rounded-2xl border border-zinc-800">
+                <h4 className="font-bold text-white mb-3 text-lg">{profile.name}</h4>
+                <div className="space-y-2">
+                  <div className="flex justify-between items-center text-sm">
+                    <span className="text-zinc-500">Loves:</span>
+                    <span className="text-pink-400 font-bold bg-pink-500/10 px-2 py-1 rounded-md">{profile.topGenre}</span>
+                  </div>
+                  <div className="flex justify-between items-center text-sm">
+                    <span className="text-zinc-500">Avoids:</span>
+                    <span className="text-red-400 font-bold bg-red-500/10 px-2 py-1 rounded-md">{profile.bottomGenre}</span>
                   </div>
                 </div>
               </div>
