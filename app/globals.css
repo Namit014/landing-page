@@ -1,28 +1,47 @@
 @import "tailwindcss";
 
 @theme {
-  --color-background: #09090b; /* Zinc 950 */
-  --color-foreground: #fafafa;
-  
-  --color-primary-500: #8b5cf6;
-  --color-primary-600: #7c3aed;
-  
-  --color-love: #ec4899;
-  --color-yes: #10b981;
-  --color-no: #ef4444;
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-serif: var(--font-playfair), ui-serif, Georgia, serif;
 
-  --animate-pulse-fast: pulse 1s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+  --color-background: #0B0B0B; /* Deep Black */
+  --color-surface: #121212; /* Elevated Black */
+  --color-surface-light: #2A2A2A; /* Dark Grey */
+  --color-foreground: #888888; /* Soft Grey for text */
+  --color-foreground-strong: #FFFFFF; /* White for strong text */
+  
+  --color-gold: #D4AF37; /* Metallic Gold */
+  --color-gold-light: #F3E5AB;
+  
+  --color-red: #8B0000; /* Rich Red */
+  --color-red-bright: #B22222;
+
+  --color-love: #D4AF37; /* Gold */
+  --color-yes: #FFFFFF;  /* White */
+  --color-no: #B22222;   /* Red */
+
+  --animate-spotlight: spotlight 2s ease .75s 1 forwards;
+}
+
+@keyframes spotlight {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(0.5);
+  }
+  100% {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1);
+  }
 }
 
 :root {
-  --background: #09090b;
-  --foreground: #fafafa;
+  --background: #0B0B0B;
+  --foreground: #888888;
 }
 
 body {
   background-color: var(--background);
   color: var(--foreground);
-  font-family: 'Inter', system-ui, -apple-system, sans-serif;
 }
 
 /* Card Spring Animations */
