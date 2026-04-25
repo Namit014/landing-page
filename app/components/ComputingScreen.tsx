@@ -1,0 +1,76 @@
+'use client';
+
+import React, { useEffect, useState } from 'react';
+import { useSession } from '../context/SessionContext';
+
+export default function ComputingScreen() {
+  const { state, dispatch } = useSession();
+  const [countdown, setCountdown] = useState(5);
+
+  useEffect(() => {
+    if (countdown > 0) {
+      const timer = setTimeout(() => setCountdown(c => c - 1), 1000);
+      return () => clearTimeout(timer);
+    } else {
+      // Compute results
+      const scores: Record<string, number> = {};
+      const loveCounts: Record<string, number> = {};
+
+      state.deck.forEach(movie => {
+        scores[movie.id] = 0;
+        loveCounts[movie.id] = 0;
+      });
+
+      state.players.forEach(player => {
+        Object.entries(player.votes).forEach(([movieId, sentiment]) => {
+          if (sentiment === 'YES') scores[movieId] += 1;
+          if (sentiment === 'LOVE') {
+            scores[movieId] += 3;
+            loveCounts[movieId] += 1;
+          }
+        });
+      });
+
+      // Find winner: max score. Tiebreaker: most loves.
+      let winnerId = state.deck[0].id;
+      let maxScore = -1;
+      let maxLoves = -1;
+
+      Object.entries(scores).forEach(([movieId, score]) => {
+        if (score > maxScore) {
+          maxScore = score;
+          winnerId = movieId;
+          maxLoves = loveCounts[movieId];
+        } else if (score === maxScore) {
+          if (loveCounts[movieId] > maxLoves) {
+            winnerId = movieId;
+            maxLoves = loveCounts[movieId];
+          }
+        }
+      });
+
+      dispatch({ type: 'COMPUTE_RESULTS', payload: { winnerId } });
+    }
+  }, [countdown, state.deck, state.players, dispatch]);
+
+  return (
+    <div className="flex flex-col items-center justify-center min-h-screen bg-background text-foreground overflow-hidden relative">
+      {/* Expanding pulses */}
+      <div className="absolute inset-0 flex items-center justify-center">
+        <div className="w-[120vw] h-[120vw] bg-primary-600/5 rounded-full blur-3xl animate-pulse-fast"></div>
+      </div>
+      <div className="absolute inset-0 flex items-center justify-center">
+        <div className="w-[80vw] h-[80vw] bg-pink-600/10 rounded-full blur-3xl animate-pulse-fast delay-75"></div>
+      </div>
+      
+      <div className="z-10 flex flex-col items-center justify-center">
+        <h2 className="text-xl text-zinc-400 font-bold uppercase tracking-widest mb-8 animate-pulse">
+          Computing Consensus
+        </h2>
+        <div className="text-[12rem] font-black leading-none text-transparent bg-clip-text bg-gradient-to-b from-white to-zinc-500 scale-110 drop-shadow-2xl">
+          {countdown}
+        </div>
+      </div>
+    </div>
+  );
+}
