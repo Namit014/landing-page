@@ -15,6 +15,7 @@ export default function DeckBuilder({ onSave, onCancel }: DeckBuilderProps) {
   const [runtime, setRuntime] = useState('');
   const [genre, setGenre] = useState('');
   const [synopsis, setSynopsis] = useState('');
+  const [posterFileUrl, setPosterFileUrl] = useState<string | null>(null);
   
   // Available gradients to rotate through for custom movies
   const gradients = [
@@ -24,6 +25,14 @@ export default function DeckBuilder({ onSave, onCancel }: DeckBuilderProps) {
     'from-red-900 to-rose-900',
     'from-slate-800 to-zinc-900',
   ];
+
+  const handleImageUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
+    if (e.target.files && e.target.files[0]) {
+      const file = e.target.files[0];
+      const objectUrl = URL.createObjectURL(file);
+      setPosterFileUrl(objectUrl);
+    }
+  };
 
   const handleAddMovie = (e: React.FormEvent) => {
     e.preventDefault();
@@ -37,6 +46,7 @@ export default function DeckBuilder({ onSave, onCancel }: DeckBuilderProps) {
       genre: genre ? genre.split(',').map(g => g.trim()) : ['Custom'],
       synopsis: synopsis.trim() || 'A custom movie added by the host.',
       posterColor: gradients[customDeck.length % gradients.length],
+      posterUrl: posterFileUrl || undefined,
     };
 
     setCustomDeck(prev => [...prev, newMovie]);
@@ -47,6 +57,7 @@ export default function DeckBuilder({ onSave, onCancel }: DeckBuilderProps) {
     setRuntime('');
     setGenre('');
     setSynopsis('');
+    setPosterFileUrl(null);
   };
 
   const handleRemoveMovie = (id: string) => {
@@ -123,6 +134,30 @@ export default function DeckBuilder({ onSave, onCancel }: DeckBuilderProps) {
                   placeholder="e.g. Sci-Fi, Action, Thriller"
                 />
               </div>
+              
+              <div className="flex gap-4 items-end">
+                <div className="flex-1">
+                  <label className="block text-[10px] tracking-widest uppercase font-bold text-foreground mb-1">Poster Image (Optional)</label>
+                  <label className="w-full bg-background border border-gold/20 border-dashed rounded p-3 text-foreground-strong hover:bg-gold/5 transition-all flex items-center justify-center cursor-pointer">
+                    <span className="text-xs font-semibold tracking-widest uppercase text-gold/80">
+                      {posterFileUrl ? 'Change Image' : 'Upload Image'}
+                    </span>
+                    <input 
+                      type="file" 
+                      accept="image/*"
+                      onChange={handleImageUpload}
+                      className="hidden"
+                    />
+                  </label>
+                </div>
+                {posterFileUrl && (
+                  <div className="w-12 h-12 rounded border border-gold/40 overflow-hidden flex-shrink-0 relative">
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img src={posterFileUrl} alt="Preview" className="w-full h-full object-cover" />
+                  </div>
+                )}
+              </div>
+
               <div>
                 <label className="block text-[10px] tracking-widest uppercase font-bold text-foreground mb-1">Synopsis</label>
                 <textarea 
@@ -160,8 +195,16 @@ export default function DeckBuilder({ onSave, onCancel }: DeckBuilderProps) {
             ) : (
               <div className="flex-1 overflow-y-auto space-y-3 pr-2 custom-scrollbar">
                 {customDeck.map((movie) => (
-                  <div key={movie.id} className={`p-4 rounded border border-gold/10 bg-gradient-to-r ${movie.posterColor} bg-opacity-10 relative group`}>
-                    <div className="absolute inset-0 bg-[#0B0B0B]/80 rounded pointer-events-none"></div>
+                  <div key={movie.id} className={`p-4 rounded border border-gold/10 bg-gradient-to-r ${movie.posterColor} bg-opacity-10 relative group overflow-hidden`}>
+                    {movie.posterUrl ? (
+                      <div className="absolute inset-0 z-0">
+                        {/* eslint-disable-next-line @next/next/no-img-element */}
+                        <img src={movie.posterUrl} alt="" className="w-full h-full object-cover opacity-30" />
+                        <div className="absolute inset-0 bg-[#0B0B0B]/70" />
+                      </div>
+                    ) : (
+                      <div className="absolute inset-0 bg-[#0B0B0B]/80 rounded pointer-events-none"></div>
+                    )}
                     <div className="relative z-10 flex justify-between items-start">
                       <div>
                         <h4 className="font-serif font-bold text-lg text-foreground-strong leading-tight">{movie.title}</h4>
