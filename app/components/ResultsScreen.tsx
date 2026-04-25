@@ -100,19 +100,60 @@ export default function ResultsScreen() {
       <div className="mt-16 px-6 max-w-md mx-auto space-y-12">
         
         <section>
-          <h3 className="text-xl font-bold mb-6 flex items-center gap-2">
-            <span className="text-yellow-500">🏆</span> Top 3 Rankings
+          <h3 className="text-xl font-bold mb-8 text-center flex items-center justify-center gap-2">
+            <span className="text-yellow-500">🏆</span> Podium
           </h3>
-          <div className="space-y-4">
-            {podium.map((movie, index) => (
-              <div key={movie.id} className="flex items-center gap-4 bg-zinc-900/50 p-4 rounded-2xl border border-zinc-800">
-                <div className="w-8 text-2xl font-black text-zinc-600">#{index + 1}</div>
+          <div className="flex items-end justify-center gap-3 h-48 mb-8">
+            {/* 2nd Place */}
+            {podium[1] && (
+              <div className="flex flex-col items-center w-1/3">
+                <div className="text-xs font-bold text-zinc-400 text-center mb-2 line-clamp-2 px-1">{podium[1].title}</div>
+                <div className="w-full bg-zinc-800 rounded-t-lg h-24 flex flex-col items-center justify-start pt-2 border-t-4 border-zinc-400 relative">
+                  <span className="text-2xl font-black text-zinc-300">2</span>
+                  <span className="text-[10px] text-zinc-400 mt-1 font-bold">{podium[1].score} pts</span>
+                </div>
+              </div>
+            )}
+            {/* 1st Place */}
+            {podium[0] && (
+              <div className="flex flex-col items-center w-1/3 z-10">
+                <div className="text-xs font-bold text-yellow-500 text-center mb-2 line-clamp-2 px-1">{podium[0].title}</div>
+                <div className="w-full bg-gradient-to-t from-yellow-900/20 to-yellow-600/20 rounded-t-lg h-32 flex flex-col items-center justify-start pt-2 border-t-4 border-yellow-500 relative shadow-[0_-10px_20px_-5px_rgba(234,179,8,0.3)]">
+                  <span className="text-3xl font-black text-yellow-500">1</span>
+                  <span className="text-[10px] text-yellow-500 mt-1 font-bold">{podium[0].score} pts</span>
+                </div>
+              </div>
+            )}
+            {/* 3rd Place */}
+            {podium[2] && (
+              <div className="flex flex-col items-center w-1/3">
+                <div className="text-xs font-bold text-orange-400 text-center mb-2 line-clamp-2 px-1">{podium[2].title}</div>
+                <div className="w-full bg-zinc-800 rounded-t-lg h-16 flex flex-col items-center justify-start pt-2 border-t-4 border-orange-700 relative">
+                  <span className="text-xl font-black text-orange-400">3</span>
+                  <span className="text-[10px] text-orange-400 mt-1 font-bold">{podium[2].score} pts</span>
+                </div>
+              </div>
+            )}
+          </div>
+        </section>
+
+        <section>
+          <h3 className="text-xl font-bold mb-6">Full Leaderboard</h3>
+          <div className="space-y-3">
+            {movieScores.map((movie, index) => (
+              <div key={movie.id} className={`flex items-center gap-4 bg-zinc-900/50 p-3 rounded-2xl border ${index === 0 ? 'border-yellow-500/50' : 'border-zinc-800'}`}>
+                <div className="w-6 text-lg font-black text-zinc-600 text-right">#{index + 1}</div>
                 <div className="flex-1">
-                  <h4 className="font-bold text-white line-clamp-1">{movie.title}</h4>
-                  <div className="flex gap-2 text-xs text-zinc-400 mt-1">
-                    <span className="text-primary-400">{movie.score} pts</span>
-                    <span>•</span>
-                    <span className="text-pink-400">{movie.loves} loves</span>
+                  <h4 className={`font-bold text-sm line-clamp-1 ${index === 0 ? 'text-yellow-500' : 'text-white'}`}>{movie.title}</h4>
+                </div>
+                <div className="flex gap-3 text-xs text-zinc-400 text-right">
+                  <div className="flex flex-col">
+                    <span className="text-primary-400 font-bold">{movie.score}</span>
+                    <span className="text-[10px] uppercase">pts</span>
+                  </div>
+                  <div className="flex flex-col">
+                    <span className="text-pink-400 font-bold">{movie.loves}</span>
+                    <span className="text-[10px] uppercase">loves</span>
                   </div>
                 </div>
               </div>
@@ -135,7 +176,7 @@ export default function ResultsScreen() {
                 </tr>
               </thead>
               <tbody className="divide-y divide-zinc-800/50">
-                {podium.map((movie) => (
+                {movieScores.map((movie) => (
                   <tr key={movie.id} className={movie.id === winner.id ? 'bg-zinc-900/40' : ''}>
                     <td className="p-3 font-medium text-sm text-zinc-200 sticky left-0 bg-background max-w-[120px] truncate">
                       {movie.title}
