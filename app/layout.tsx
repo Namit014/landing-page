@@ -17,6 +17,10 @@ export const metadata: Metadata = {
   description: "A premium cinematic movie consensus experience.",
 };
 
+import { AudioProvider } from './context/AudioContext';
+import BackgroundAudio from './components/shared/BackgroundAudio';
+import ClientVoiceInit from './components/shared/ClientVoiceInit';
+
 export default function RootLayout({
   children,
 }: Readonly<{
@@ -27,7 +31,13 @@ export default function RootLayout({
       lang="en"
       className={`${inter.variable} ${playfair.variable} h-full antialiased`}
     >
-      <body className="min-h-full flex flex-col font-sans">{children}</body>
+      <body className="min-h-full flex flex-col">
+        <AudioProvider>
+          <ClientVoiceInit />
+          <BackgroundAudio />
+          {children}
+        </AudioProvider>
+      </body>
     </html>
   );
 }

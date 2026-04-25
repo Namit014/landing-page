@@ -1,17 +1,59 @@
 'use client';
 
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useState, useRef } from 'react';
 import { useSession } from '../context/SessionContext';
+import { useAudio } from '../hooks/useAudio';
+import { speak } from '../utils/tts';
 
 export default function ResultsScreen() {
   const { state, dispatch } = useSession();
   const [showConfetti, setShowConfetti] = useState(false);
+  const [isExporting, setIsExporting] = useState(false);
+  const resultsRef = useRef<HTMLDivElement>(null);
+  const { playSound, stopSound } = useAudio();
 
   useEffect(() => {
-    setShowConfetti(true);
-    const timer = setTimeout(() => setShowConfetti(false), 5000);
-    return () => clearTimeout(timer);
-  }, []);
+    // Start award music
+    playSound('award-bg', true, 0.3);
+
+    // Compute scores first to ensure we have podium for announcements
+    const movieScores = state.deck.map(movie => {
+      let score = 0;
+      let loves = 0;
+      state.players.forEach(p => {
+        const s = p.votes[movie.id];
+        if (s === 'YES') score += 1;
+        if (s === 'LOVE') { score += 3; loves += 1; }
+      });
+      return { ...movie, score, loves };
+    });
+    movieScores.sort((a, b) => b.score - a.score || b.loves - a.loves);
+    const podium = movieScores.slice(0, 3);
+    const winner = state.deck.find(m => m.id === state.winnerId);
+
+    // Staggered Nominee Announcements (3rd, 2nd, 1st)
+    const nominations = podium.slice().reverse(); 
+    nominations.forEach((movie, i) => {
+      setTimeout(() => {
+        speak(`Nominee number ${3 - i}. ${movie.title}`);
+      }, (i + 1) * 2500);
+    });
+
+    // Winner reveal after nominations
+    const winnerDelay = (nominations.length + 1) * 2500;
+    setTimeout(() => {
+      speak(`And the winner is... ${winner?.title}`);
+      setShowConfetti(true);
+      playSound('confetti');
+    }, winnerDelay + 1500);
+
+    const confettiTimer = setTimeout(() => setShowConfetti(false), winnerDelay + 7500);
+    
+    return () => {
+      stopSound('award-bg');
+      clearTimeout(confettiTimer);
+    };
+  }, [state.deck, state.players, state.winnerId]);
 
   const winner = state.deck.find(m => m.id === state.winnerId);
 
