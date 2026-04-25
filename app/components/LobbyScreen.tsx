@@ -1,10 +1,18 @@
 'use client';
 
-import React from 'react';
+import React, { useState } from 'react';
 import { useSession } from '../context/SessionContext';
+import DeckBuilder from './DeckBuilder';
+import { Movie } from '../data/movies';
 
 export default function LobbyScreen() {
   const { state, dispatch } = useSession();
+  const [isBuildingDeck, setIsBuildingDeck] = useState(false);
+
+  const handleSaveDeck = (customDeck: Movie[]) => {
+    dispatch({ type: 'SET_DECK', payload: { deck: customDeck } });
+    setIsBuildingDeck(false);
+  };
 
   const handleStartTurn = (playerId: string) => {
     dispatch({ type: 'START_VOTING', payload: { playerId } });
@@ -21,6 +29,14 @@ export default function LobbyScreen() {
         <div className="text-center space-y-4">
           <h1 className="text-5xl font-serif font-black tracking-widest text-foreground-strong">The Lobby</h1>
           <p className="text-foreground tracking-widest uppercase text-xs font-semibold">Pass the device to the next guest.</p>
+          <div className="pt-4">
+            <button
+              onClick={() => setIsBuildingDeck(true)}
+              className="px-6 py-2 bg-transparent text-gold font-bold tracking-widest uppercase text-[10px] border border-gold/40 rounded-full hover:bg-gold/10 transition-colors"
+            >
+              Create Custom Deck ({state.deck.length} Movies)
+            </button>
+          </div>
         </div>
 
         <div className="space-y-4">
@@ -73,6 +89,13 @@ export default function LobbyScreen() {
           </div>
         )}
       </div>
+      
+      {isBuildingDeck && (
+        <DeckBuilder 
+          onSave={handleSaveDeck} 
+          onCancel={() => setIsBuildingDeck(false)} 
+        />
+      )}
     </div>
   );
 }
