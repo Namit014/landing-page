@@ -26,6 +26,7 @@ type Action =
   | { type: 'RECORD_SWIPE'; payload: { playerId: string; movieId: string; sentiment: Sentiment } }
   | { type: 'FINISH_VOTING'; payload: { playerId: string } }
   | { type: 'COMPUTE_RESULTS'; payload: { winnerId: string } }
+  | { type: 'SET_DECK'; payload: { deck: Movie[] } }
   | { type: 'REMATCH' }
   | { type: 'RESET' };
 
@@ -52,6 +53,11 @@ function sessionReducer(state: SessionState, action: Action): SessionState {
         })),
         activePlayerId: null,
         winnerId: null,
+      };
+    case 'SET_DECK':
+      return {
+        ...state,
+        deck: action.payload.deck,
       };
     case 'START_VOTING':
       return {
