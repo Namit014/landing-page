@@ -118,8 +118,11 @@ const SwipeCard = forwardRef<SwipeCardHandle, SwipeCardProps>(({ movie, onSwipe,
         touchAction: 'none',
         zIndex: isTop ? 10 : 0,
         boxShadow: isTop ? '0 30px 60px -12px rgba(0, 0, 0, 0.8)' : 'none',
+        backgroundImage: movie.posterUrl ? `url(${movie.posterUrl})` : undefined,
+        backgroundSize: 'cover',
+        backgroundPosition: 'center'
       }}
-      className={`absolute inset-0 w-full h-full rounded-2xl overflow-hidden cursor-grab active:cursor-grabbing border border-gold/20 ${transitionClass} bg-gradient-to-br ${movie.posterColor} select-none`}
+      className={`absolute inset-0 w-full h-full rounded-2xl overflow-hidden cursor-grab active:cursor-grabbing border border-gold/20 ${transitionClass} ${movie.posterUrl ? '' : `bg-gradient-to-br ${movie.posterColor}`} select-none`}
     >
       {/* Overlay for feedback */}
       <div 

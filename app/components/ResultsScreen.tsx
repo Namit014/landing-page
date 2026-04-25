@@ -102,7 +102,10 @@ export default function ResultsScreen() {
         <h2 className="text-gold font-semibold uppercase tracking-widest text-xs mb-6 tracking-[0.3em]">The Consensus Is In</h2>
         
         <div className="relative w-full max-w-sm aspect-[2/3] rounded-sm overflow-hidden shadow-[0_30px_60px_-15px_rgba(212,175,55,0.3)] animate-in zoom-in spin-in-12 duration-700 ease-out border border-gold/30">
-          <div className={`absolute inset-0 bg-gradient-to-br ${winner.posterColor}`}></div>
+          <div 
+            className={`absolute inset-0 ${winner.posterUrl ? '' : `bg-gradient-to-br ${winner.posterColor}`}`}
+            style={winner.posterUrl ? { backgroundImage: `url(${winner.posterUrl})`, backgroundSize: 'cover', backgroundPosition: 'center' } : {}}
+          ></div>
           <div className="absolute inset-0 flex flex-col justify-end p-8 bg-gradient-to-t from-[#0B0B0B] via-[#121212]/80 to-transparent">
             <h1 className="text-5xl font-serif font-black text-foreground-strong mb-2 leading-tight drop-shadow-2xl">{winner.title}</h1>
             <div className="flex flex-wrap gap-2 mb-4">
