@@ -14,7 +14,7 @@ export default function AudioToggleButton({ isMuted, onToggle }: Props) {
         e.stopPropagation();
         onToggle();
       }}
-      className={`fixed top-6 right-24 z-[110] w-12 h-12 rounded-full flex items-center justify-center backdrop-blur-xl border transition-all duration-300 shadow-2xl ${
+      className={`fixed top-6 right-1/2 mr-2 z-[110] w-12 h-12 rounded-full flex items-center justify-center backdrop-blur-xl border transition-all duration-300 shadow-2xl ${
         isMuted 
           ? 'bg-red-500/20 border-red-500/50 text-red-500' 
           : 'bg-zinc-900/60 border-zinc-700 text-zinc-300 hover:border-pink-500/50 hover:text-pink-400'
